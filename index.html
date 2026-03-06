@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>البنك الرقمي - إدارة الديون</title>
+    <meta name="theme-color" content="#4f46e5" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>💳</text></svg>">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap');
+        
+        body { 
+            font-family: 'Cairo', sans-serif; 
+            background-color: #f8fafc;
+        }
+
+        .bank-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+
+        .bank-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.96);
+        }
+
+        .glass-header {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .status-pill {
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .input-banking {
+            border: 1.5px solid #e2e8f0;
+            transition: border-color 0.2s ease;
+        }
+
+        .input-banking:focus {
+            border-color: #4f46e5;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        /* Animation for card expansion */
+        .content-transition {
+            transition: max-height 0.3s ease-out, opacity 0.2s ease;
+            overflow: hidden;
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background-color: white; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<div id="app" class="flex-grow">
+    <!-- Navigation Bar -->
+    <header class="glass-header sticky top-0 z-40 border-b border-slate-200 no-print">
+        <div class="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-indigo-200">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold text-slate-800 leading-tight">دفتر المالية</h1>
+                    <p class="text-xs text-slate-500 font-medium">نظام الإدارة المصرفي المتطور</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="openSettings()" class="p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-full transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065 2.572c-1.756.426-1.756 2.924 0 3.35a1.724 1.724 0 001.066 2.573c-.94 1.543.826 3.31 2.37 2.37a1.724 1.724 0 002.572-1.065z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto p-6 space-y-8 no-print">
+        
+        <!-- Dashboard Stats -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bank-card bg-white p-6 rounded-3xl shadow-sm">
+                <div class="flex justify-between items-start mb-4">
+                    <span class="text-sm font-semibold text-slate-400">الإجمالي بالليرة السورية</span>
+                    <div class="p-2 bg-red-50 rounded-lg text-red-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="stat-syp" class="text-3xl font-bold text-slate-800">0</span>
+                    <span class="text-sm font-semibold text-slate-400 italic">SYP</span>
+                </div>
+            </div>
+            
+            <div class="bank-card bg-white p-6 rounded-3xl shadow-sm">
+                <div class="flex justify-between items-start mb-4">
+                    <span class="text-sm font-semibold text-slate-400">الإجمالي بالدولار الأمريكي</span>
+                    <div class="p-2 bg-indigo-50 rounded-lg text-indigo-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.363.242.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z" />
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.692C6.603 6.269 6 7.05 6 8c0 .95.603 1.731 1.324 2.216.52.351 1.132.594 1.676.692v1.184a4.535 4.535 0 00-1.676-.692 1 1 0 10-.324 1.973A6.535 6.535 0 019 14.092V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.692C13.397 13.731 14 12.95 14 12c0-.95-.603-1.731-1.324-2.216a6.535 6.535 0 01-1.676-.692V7.908c.544.098 1.156.341 1.676.692a1 1 0 101.324-1.492A6.535 6.535 0 0111 6.408V5.5z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="flex items-baseline gap-2">
+                    <span id="stat-usd" class="text-3xl font-bold text-slate-800">0</span>
+                    <span class="text-sm font-semibold text-slate-400 italic">USD</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search & Control -->
+        <section class="space-y-4">
+            <div class="bg-white p-2 rounded-2xl shadow-sm border border-slate-100 flex flex-wrap md:flex-nowrap gap-2">
+                <div class="relative flex-grow">
+                    <span class="absolute inset-y-0 right-3 flex items-center text-slate-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </span>
+                    <input id="search" oninput="render()" placeholder="ابحث عن اسم العميل أو المعاملة..." class="w-full pr-10 pl-4 py-3 rounded-xl bg-slate-50 focus:bg-white input-banking" />
+                </div>
+                <div class="flex gap-2 w-full md:w-auto">
+                    <input id="fromDate" type="date" class="p-3 rounded-xl bg-slate-50 input-banking text-sm text-slate-600 flex-grow" onchange="render()" />
+                    <input id="toDate" type="date" class="p-3 rounded-xl bg-slate-50 input-banking text-sm text-slate-600 flex-grow" onchange="render()" />
+                </div>
+            </div>
+            
+            <div class="flex justify-between items-center px-2">
+                <h3 class="text-lg font-bold text-slate-700">سجل العملاء</h3>
+                <div class="flex gap-2">
+                    <button onclick="exportData()" class="p-2 text-slate-500 hover:text-indigo-600 transition-colors" title="تصدير بيانات">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                    </button>
+                    <label class="p-2 text-slate-500 hover:text-indigo-600 cursor-pointer transition-colors" title="استيراد بيانات">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0l-4 4m4-4v12" />
+                        </svg>
+                        <input type="file" accept="application/json,text/csv" onchange="importData(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Chart -->
+            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
+                <canvas id="chart" height="100"></canvas>
+            </div>
+
+            <!-- Customer List Container -->
+            <div id="customer-list" class="space-y-4">
+                <!-- Cards injected here -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Fixed Footer -->
+    <footer class="no-print mt-auto py-8 bg-slate-100 border-t border-slate-200">
+        <div class="max-w-3xl mx-auto px-6 text-center">
+            <p class="text-slate-500 text-sm font-medium mb-1">تم صنع بواسطة عمرو</p>
+            <a href="https://amre-dev.github.io/bio-link" target="_blank" class="text-indigo-600 text-xs font-bold hover:underline transition-all">
+                amre-dev.github.io/bio-link
+            </a>
+        </div>
+    </footer>
+
+    <!-- Floating Action Button -->
+    <button onclick="openAddModal()" class="fixed bottom-8 left-8 w-16 h-16 btn-primary text-white rounded-2xl shadow-xl shadow-indigo-200 flex items-center justify-center z-40 transition-all hover:scale-105 no-print">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+    </button>
+</div>
+
+<!-- Add/Edit Transaction Modal -->
+<div id="modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-3xl p-8 shadow-2xl slide-up overflow-hidden">
+        <div class="flex justify-between items-center mb-8">
+            <h2 id="modal-title" class="text-2xl font-bold text-slate-800">عملية جديدة</h2>
+            <button onclick="closeModal()" class="p-2 bg-slate-100 rounded-full text-slate-400 hover:text-slate-600 transition-colors">✕</button>
+        </div>
+
+        <div class="space-y-6">
+            <div class="flex p-1.5 bg-slate-100 rounded-2xl gap-2">
+                <button id="type-debt" onclick="setType('debt')" class="flex-1 py-3 rounded-xl font-bold transition-all text-sm">سحب (دين عليه)</button>
+                <button id="type-pay" onclick="setType('payment')" class="flex-1 py-3 rounded-xl font-bold transition-all text-sm">إيداع (سداد له)</button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="text-xs font-bold text-slate-400 mr-2 mb-1 block">اسم المستفيد</label>
+                    <input type="text" id="name" placeholder="أدخل اسم العميل..." list="names-list" class="w-full p-4 rounded-2xl bg-slate-50 input-banking font-semibold" />
+                    <datalist id="names-list"></datalist>
+                </div>
+
+                <div class="flex gap-4">
+                    <div class="flex-grow">
+                        <label class="text-xs font-bold text-slate-400 mr-2 mb-1 block">القيمة</label>
+                        <input type="number" min="1" id="amount" placeholder="0.00" class="w-full p-4 rounded-2xl bg-slate-50 input-banking font-bold text-xl" />
+                    </div>
+                    <div class="w-1/3">
+                        <label class="text-xs font-bold text-slate-400 mr-2 mb-1 block">العملة</label>
+                        <select id="currency" class="w-full p-4 rounded-2xl bg-slate-50 input-banking font-bold appearance-none">
+                            <option value="SYP">ل.س</option>
+                            <option value="USD">USD ($)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-xs font-bold text-slate-400 mr-2 mb-1 block">التفاصيل / ملاحظات</label>
+                    <textarea id="note" placeholder="أضف تفاصيل العملية هنا..." rows="3" class="w-full p-4 rounded-2xl bg-slate-50 input-banking"></textarea>
+                </div>
+            </div>
+
+            <div class="flex gap-4 pt-4">
+                <button id="save-btn" onclick="saveEntry()" class="flex-grow py-4 btn-primary text-white rounded-2xl font-bold shadow-lg shadow-indigo-100">تأكيد العملية</button>
+                <button onclick="closeModal()" class="px-8 py-4 bg-slate-100 text-slate-500 rounded-2xl font-bold hover:bg-slate-200 transition-colors">تراجع</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Settings Modal -->
+<div id="settings" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-8 shadow-2xl slide-up">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-xl font-bold text-slate-800">إعدادات النظام</h2>
+            <button onclick="closeSettings()" class="text-slate-400 hover:text-slate-600">✕</button>
+        </div>
+
+        <div class="space-y-6">
+            <div>
+                <label class="text-sm font-bold text-slate-600 mb-2 block">اسم المتجر / المنشأة</label>
+                <input id="storeName" type="text" class="w-full p-3 rounded-xl bg-slate-50 input-banking" placeholder="الاسم الرسمي للفواتير" />
+            </div>
+
+            <div>
+                <label class="text-sm font-bold text-slate-600 mb-2 block">سعر تحويل الدولار التقديري</label>
+                <input id="rate" type="number" min="1" class="w-full p-3 rounded-xl bg-slate-50 input-banking" />
+                <p class="text-[10px] text-slate-400 mt-1">* يستخدم لترتيب العملاء حسب إجمالي المديونية</p>
+            </div>
+
+            <div class="p-4 bg-red-50 rounded-2xl border border-red-100">
+                <p class="text-xs font-bold text-red-500 mb-3">منطقة الخطر</p>
+                <button onclick="resetData()" class="w-full py-3 bg-white text-red-600 border border-red-200 rounded-xl text-sm font-bold hover:bg-red-600 hover:text-white transition-all">
+                    مسح جميع سجلات النظام
+                </button>
+            </div>
+
+            <button onclick="closeSettings()" class="w-full py-4 bg-slate-800 text-white rounded-2xl font-bold">حفظ وإغلاق</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// --- Core State Management ---
+let entries = JSON.parse(localStorage.getItem('debts_data_v2') || '[]');
+let editId = null;
+let currentType = 'debt';
+let chart = null;
+const DEFAULT_RATE = 15000;
+
+// --- Modal & UI Handlers ---
+function openAddModal() { 
+    editId = null; 
+    currentType='debt'; 
+    setType('debt'); 
+    document.getElementById('modal-title').innerText='عملية جديدة'; 
+    document.getElementById('name').value=''; 
+    document.getElementById('amount').value=''; 
+    document.getElementById('note').value=''; 
+    document.getElementById('currency').value='SYP'; 
+    document.getElementById('modal').classList.remove('hidden'); 
+}
+
+function closeModal() { document.getElementById('modal').classList.add('hidden'); }
+
+function openSettings() { 
+    document.getElementById('rate').value = localStorage.getItem('debts_rate') || DEFAULT_RATE; 
+    document.getElementById('storeName').value = localStorage.getItem('debts_store_name') || ''; 
+    document.getElementById('settings').classList.remove('hidden'); 
+}
+
+function closeSettings() { 
+    document.getElementById('settings').classList.add('hidden'); 
+    localStorage.setItem('debts_rate', document.getElementById('rate').value || DEFAULT_RATE); 
+    localStorage.setItem('debts_store_name', document.getElementById('storeName').value || ''); 
+    render(); 
+}
+
+function setType(t) { 
+    currentType = t; 
+    const debtBtn = document.getElementById('type-debt');
+    const payBtn = document.getElementById('type-pay');
+    
+    if (t === 'debt') {
+        debtBtn.className = 'flex-1 py-3 rounded-xl font-bold transition-all text-sm bg-white text-red-600 shadow-sm';
+        payBtn.className = 'flex-1 py-3 rounded-xl font-bold transition-all text-sm text-slate-400 hover:text-slate-600';
+    } else {
+        payBtn.className = 'flex-1 py-3 rounded-xl font-bold transition-all text-sm bg-white text-emerald-600 shadow-sm';
+        debtBtn.className = 'flex-1 py-3 rounded-xl font-bold transition-all text-sm text-slate-400 hover:text-slate-600';
+    }
+}
+
+// --- CRUD Functions ---
+function saveEntry() {
+    const name = document.getElementById('name').value.trim();
+    const amount = parseFloat(document.getElementById('amount').value);
+    const currency = document.getElementById('currency').value;
+    const note = document.getElementById('note').value.trim();
+    
+    if(!name || !amount || amount <= 0) {
+        alert('يرجى التحقق من صحة الاسم والمبلغ');
+        return;
+    }
+
+    if(editId) {
+        const idx = entries.findIndex(e => e.id === editId);
+        if(idx > -1) {
+            entries[idx] = { ...entries[idx], name, amount, currency, note, type: currentType };
+        }
+        editId = null;
+    } else {
+        entries.push({ 
+            id: Date.now(), 
+            name, 
+            amount, 
+            currency, 
+            type: currentType, 
+            note, 
+            date: new Date().toISOString() 
+        });
+    }
+    
+    persist();
+    closeModal();
+}
+
+function deleteEntry(id) {
+    if(confirm('هل أنت متأكد من حذف هذه المعاملة نهائياً؟')) {
+        entries = entries.filter(e => e.id !== id);
+        persist();
+    }
+}
+
+function editEntry(id) {
+    const e = entries.find(x => x.id === id);
+    if(!e) return;
+    editId = id;
+    currentType = e.type;
+    setType(e.type);
+    document.getElementById('modal-title').innerText = 'تعديل المعاملة';
+    document.getElementById('name').value = e.name;
+    document.getElementById('amount').value = e.amount;
+    document.getElementById('currency').value = e.currency;
+    document.getElementById('note').value = e.note;
+    document.getElementById('modal').classList.remove('hidden');
+}
+
+function resetData() {
+    if(confirm('تحذير: هذا سيؤدي لمسح جميع السجلات. هل أنت متأكد؟')) {
+        entries = [];
+        persist();
+        closeSettings();
+    }
+}
+
+function persist() {
+    localStorage.setItem('debts_data_v2', JSON.stringify(entries));
+    render();
+}
+
+// --- Export/Import ---
+function exportData() {
+    const blob = new Blob([JSON.stringify(entries, null, 2)], {type: 'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `bank_ledger_backup_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+}
+
+function importData(ev) {
+    const file = ev.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        try {
+            const parsed = JSON.parse(e.target.result);
+            if(Array.isArray(parsed)) {
+                entries = parsed;
+                persist();
+                alert('تم استيراد البيانات بنجاح');
+            }
+        } catch(err) { alert('خطأ في تنسيق الملف'); }
+    };
+    reader.readAsText(file);
+}
+
+// --- Rendering Logic ---
+function render() {
+    const list = document.getElementById('customer-list');
+    list.innerHTML = '';
+    const search = document.getElementById('search').value.toLowerCase();
+    const from = document.getElementById('fromDate').value ? new Date(document.getElementById('fromDate').value) : null;
+    const to = document.getElementById('toDate').value ? new Date(document.getElementById('toDate').value) : null;
+
+    const customers = {};
+    let totalSYP = 0, totalUSD = 0;
+
+    entries.forEach(e => {
+        const ed = new Date(e.date);
+        if(from && ed < from) return;
+        if(to && ed > new Date(to.setHours(23,59,59))) return;
+
+        if(!customers[e.name]) customers[e.name] = { syp: 0, usd: 0, ops: [] };
+        const val = e.type === 'debt' ? e.amount : -e.amount;
+        if(e.currency === 'SYP') {
+            customers[e.name].syp += val;
+            totalSYP += val;
+        } else {
+            customers[e.name].usd += val;
+            totalUSD += val;
+        }
+        customers[e.name].ops.push(e);
+    });
+
+    document.getElementById('stat-syp').innerText = Math.abs(totalSYP).toLocaleString();
+    document.getElementById('stat-usd').innerText = Math.abs(totalUSD).toLocaleString();
+
+    const rate = parseFloat(localStorage.getItem('debts_rate') || DEFAULT_RATE);
+    const sortedKeys = Object.keys(customers)
+        .filter(name => name.toLowerCase().includes(search))
+        .sort((a, b) => {
+            const balA = Math.abs(customers[a].syp + customers[a].usd * rate);
+            const balB = Math.abs(customers[b].syp + customers[b].usd * rate);
+            return balB - balA;
+        });
+
+    sortedKeys.forEach(name => {
+        const c = customers[name];
+        const card = document.createElement('div');
+        card.className = 'bank-card bg-white rounded-3xl overflow-hidden';
+        
+        const hasDebt = c.syp > 0 || c.usd > 0;
+        const statusClass = (c.syp === 0 && c.usd === 0) ? 'bg-emerald-50 text-emerald-600' : (hasDebt ? 'bg-red-50 text-red-600' : 'bg-emerald-50 text-emerald-600');
+        const statusText = (c.syp === 0 && c.usd === 0) ? 'مكتمل' : (hasDebt ? 'مطلوب' : 'فائض');
+
+        card.innerHTML = `
+            <div class="p-6 cursor-pointer flex items-center justify-between" onclick="toggleDetails(this)">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-500 font-bold text-lg">
+                        ${name[0]}
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-800">${name}</h4>
+                        <span class="status-pill ${statusClass}">${statusText}</span>
+                    </div>
+                </div>
+                <div class="text-left">
+                    ${c.syp !== 0 ? `<div class="text-sm font-bold ${c.syp > 0 ? 'text-red-500' : 'text-emerald-500'}">${c.syp.toLocaleString()} <span class="text-[10px] text-slate-400">ل.س</span></div>` : ''}
+                    ${c.usd !== 0 ? `<div class="text-sm font-bold ${c.usd > 0 ? 'text-red-500' : 'text-emerald-500'}">${c.usd.toLocaleString()} <span class="text-[10px] text-slate-400">$</span></div>` : ''}
+                </div>
+            </div>
+            <div class="hidden border-t border-slate-50 bg-slate-50/50 p-6 space-y-4">
+                <div class="flex gap-2 mb-4">
+                    <button onclick="printInvoice('${name.replace(/'/g, "\\'")}')" class="flex-grow py-2 bg-indigo-600 text-white rounded-xl text-xs font-bold shadow-md shadow-indigo-100">طباعة الكشف</button>
+                    <button onclick="openQuickPay('${name.replace(/'/g, "\\'")}')" class="flex-grow py-2 bg-white border border-slate-200 text-slate-600 rounded-xl text-xs font-bold">تسديد سريع</button>
+                </div>
+                <div class="space-y-3">
+                    ${c.ops.slice().reverse().map(op => `
+                        <div class="flex justify-between items-center bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                            <div class="flex gap-3 items-center">
+                                <div class="w-2 h-8 rounded-full ${op.type === 'debt' ? 'bg-red-400' : 'bg-emerald-400'}"></div>
+                                <div>
+                                    <p class="text-[10px] text-slate-400 font-bold">${new Date(op.date).toLocaleDateString('ar-SY')}</p>
+                                    <p class="text-xs font-bold text-slate-700">${op.note || (op.type === 'debt' ? 'سحب رصيد' : 'إيداع نقدي')}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <span class="font-bold text-sm ${op.type === 'debt' ? 'text-red-600' : 'text-emerald-600'}">
+                                    ${op.type === 'debt' ? '+' : '-'}${op.amount.toLocaleString()} ${op.currency === 'USD' ? '$' : 'ل.س'}
+                                </span>
+                                <div class="flex gap-1 no-print">
+                                    <button onclick="editEntry(${op.id})" class="p-1 text-slate-300 hover:text-indigo-600 transition-colors">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                                    </button>
+                                    <button onclick="deleteEntry(${op.id})" class="p-1 text-slate-300 hover:text-red-600 transition-colors">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+        list.appendChild(card);
+    });
+
+    updateChart(customers);
+}
+
+function toggleDetails(el) {
+    const details = el.nextElementSibling;
+    details.classList.toggle('hidden');
+}
+
+function openQuickPay(name) {
+    openAddModal();
+    document.getElementById('name').value = name;
+    setType('payment');
+}
+
+// --- Invoice / Print Logic ---
+function printInvoice(customerName) {
+    const store = localStorage.getItem('debts_store_name') || 'بنك التميز الرقمي';
+    const ops = entries.filter(e => e.name === customerName).sort((a,b) => new Date(a.date) - new Date(b.date));
+    
+    let balSYP = 0, balUSD = 0;
+    ops.forEach(o => {
+        const v = o.type === 'debt' ? o.amount : -o.amount;
+        if(o.currency === 'SYP') balSYP += v; else balUSD += v;
+    });
+
+    const html = `
+    <!DOCTYPE html>
+    <html lang="ar" dir="rtl">
+    <head>
+        <meta charset="UTF-8">
+        <style>
+            @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+            body { font-family: 'Cairo', sans-serif; padding: 40px; color: #334155; }
+            .header { display: flex; justify-content: space-between; border-bottom: 2px solid #e2e8f0; padding-bottom: 20px; }
+            table { width: 100%; border-collapse: collapse; margin-top: 30px; }
+            th { background: #f8fafc; text-align: right; padding: 12px; border-bottom: 2px solid #e2e8f0; }
+            td { padding: 12px; border-bottom: 1px solid #f1f5f9; }
+            .total-section { margin-top: 30px; background: #f8fafc; padding: 20px; border-radius: 12px; }
+            .editable-field { border-bottom: 1px dashed #cbd5e1; min-width: 100px; display: inline-block; outline: none; }
+            @media print { .no-print { display: none; } }
+        </style>
+    </head>
+    <body>
+        <div class="header">
+            <div>
+                <h1 style="margin:0; color:#4f46e5">${store}</h1>
+                <p>كشف حساب مالي رسمي</p>
+            </div>
+            <div style="text-align: left">
+                <p>التاريخ: ${new Date().toLocaleDateString('ar-SY')}</p>
+                <p>العميل: <strong>${customerName}</strong></p>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>التاريخ</th>
+                    <th>البيان</th>
+                    <th>المبلغ</th>
+                    <th>العملة</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${ops.map(o => `
+                    <tr>
+                        <td>${new Date(o.date).toLocaleDateString('ar-SY')}</td>
+                        <td contenteditable="true" class="editable-field">${o.note || (o.type === 'debt' ? 'عملية سحب' : 'عملية إيداع')}</td>
+                        <td>${o.type === 'debt' ? '+' : '-'}${o.amount.toLocaleString()}</td>
+                        <td>${o.currency === 'SYP' ? 'ل.س' : 'USD'}</td>
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>
+
+        <div class="total-section">
+            <h3 style="margin-top:0">ملخص الحساب النهائي:</h3>
+            <p>الرصيد المتبقي (ليرة سورية): <strong style="color:${balSYP > 0 ? '#ef4444' : '#10b981'}">${Math.abs(balSYP).toLocaleString()}</strong></p>
+            <p>الرصيد المتبقي (دولار): <strong style="color:${balUSD > 0 ? '#ef4444' : '#10b981'}">${Math.abs(balUSD).toLocaleString()}</strong></p>
+        </div>
+
+        <div style="margin-top:50px; display:flex; justify-content: space-between">
+            <div style="text-align:center">
+                <p>ختم المنشأة</p>
+                <br><br>
+                <p>________________</p>
+            </div>
+            <div style="text-align:center">
+                <p>توقيع العميل</p>
+                <br><br>
+                <p>________________</p>
+            </div>
+        </div>
+
+        <div class="no-print" style="margin-top:40px">
+            <button onclick="window.print()" style="padding:10px 20px; background:#4f46e5; color:white; border:none; border-radius:8px; cursor:pointer">طباعة الكشف</button>
+            <button onclick="window.close()" style="padding:10px 20px; background:#f1f5f9; border:none; border-radius:8px; cursor:pointer; margin-right:10px">إغلاق</button>
+        </div>
+    </body>
+    </html>
+    `;
+    const w = window.open('', '_blank');
+    w.document.write(html);
+    w.document.close();
+}
+
+// --- Chart Logic ---
+function updateChart(customers) {
+    const ctx = document.getElementById('chart').getContext('2d');
+    const labels = [];
+    const sypVals = [];
+    const usdVals = [];
+    
+    // Get top 5 customers by value
+    const topKeys = Object.keys(customers).slice(0, 5);
+    topKeys.forEach(k => {
+        labels.push(k);
+        sypVals.push(customers[k].syp);
+        usdVals.push(customers[k].usd);
+    });
+
+    if(chart) chart.destroy();
+    chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [
+                { label: 'ليرة سورية', data: sypVals, borderColor: '#ef4444', tension: 0.4, fill: false },
+                { label: 'دولار', data: usdVals, borderColor: '#4f46e5', tension: 0.4, fill: false }
+            ]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: { y: { display: false }, x: { grid: { display: false } } }
+        }
+    });
+}
+
+// Init
+window.onload = render;
+</script>
+</body>
+</html>
+
